@@ -1,14 +1,21 @@
+ifeq (,$(target))
+	target=$(shell rustc -vV | sed -n 's|host: ||p')
+endif
+
+ifneq (,$(findstring aarch64,$(target)))
+	ARCH=aarch64
+else
+	ARCH=x86_64
+endif
+
 BUILD_NAME=libayagami_gd
 ifneq (,$(findstring darwin,$(target)))
 	EXT=dylib
-	ARCH=aarch64
 else ifneq (,$(findstring windows,$(target)))
 	EXT=dll
-	ARCH=x86_64
 	BUILD_NAME=ayagami_gd
 else
 	EXT=so
-	ARCH=x86_64
 endif
 
 
