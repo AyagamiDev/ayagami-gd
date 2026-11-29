@@ -63,8 +63,9 @@ dependencies = [
 
 [[package]]
 name = "ayagami"
-version = "0.1.0"
-source = "git+https://github.com/AyagamiDev/ayagami.git?branch=main#0d1d7aa3efe57b1b363b72e672e353c52a9c15d6"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d48f2c9402bf928ffcbb6c6ecd9192b95bba24ec0f5f1be240dfb31e4bfc0a8"
 dependencies = [
  "byteorder",
  "derive_more",
