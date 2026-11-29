@@ -40,7 +40,7 @@ jobs:
             target: aarch64-apple-darwin
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Setup Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
         with:
@@ -48,7 +48,7 @@ jobs:
       - name: Build extension
         run: make package target=${{ matrix.target }}
       - name: Save artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.project }}.${{ matrix.platform }}
           path: addons/ayagami/lib/*
@@ -62,9 +62,9 @@ jobs:
         # Use bash shells on all platforms.
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Download Artifacts
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Prepare package
@@ -74,7 +74,7 @@ jobs:
           find artifacts/ -type f -print0 | xargs -0 cp -t "pkg/addons/ayagami/lib"
           cp LICENSE.md README.md "pkg/addons/ayagami"
       - name: Generate Release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.project }}
           path: pkg
