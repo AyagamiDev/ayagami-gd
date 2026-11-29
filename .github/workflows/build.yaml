@@ -6,6 +6,8 @@ on:
       - Cargo.lock
       - Cargo.toml
       - Makefile
+      - .github/workflows/build.yaml
+  workflow_dispatch:
 env:
   project: ayagami-gd
   
