@@ -1,16 +1,16 @@
 name: Build Patched Godot
 on:
-  push:
-    paths:
-      - "patches/*"
   workflow_dispatch:
     inputs:
         release:
             type: boolean
             description: Uploads artifacts to release
-
-env:
-  GODOT_VERSION: 4.7.1
+        godot_version:
+            type: choice
+            default: 4.8
+            options:
+                - 4.7.1
+                - 4.8
 
 jobs:
   patch:
@@ -19,11 +19,12 @@ jobs:
     permissions:
       contents: write
     strategy:
+      fail-fast: false
       matrix:
         include:
           - platform: linuxbsd
             editor_flags: debug_symbols=no use_llvm=yes
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
           - platform: windows
             editor_flags: debug_symbols=no use_llvm=yes
             runner: windows-latest
@@ -32,8 +33,13 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: godotengine/godot
-          ref: "${{ env.GODOT_VERSION }}-stable"
+          ref: "${{ github.event.inputs.godot_version }}-stable"
           submodules: recursive
+      - name: Setup Linux dependencies
+        if: ${{ matrix.platform }} == linuxbsd
+        run: |
+          sudo apt-get update
+          sudo apt-get install libwayland-bin
       - name: Checkout patches
         uses: actions/checkout@v6
         with:
@@ -41,7 +47,7 @@ jobs:
       - name: Apply patches
         shell: bash
         run: |
-          for file in ./ayagami/patches/*; do
+          for file in ./ayagami/patches/${{ github.event.inputs.godot_version }}/*; do
             git apply < $file
           done
       - name: Setup Dependencies
@@ -66,8 +72,8 @@ jobs:
         with:
           artifacts: bin/*
           allowUpdates: true
-          name: Godot ${{ env.GODOT_VERSION }} Ayagami
+          name: Godot ${{ github.event.inputs.godot_version }} Ayagami
           body: Prepatched distribution of Godot supporting features required of Ayagami.
-          tag: godot
+          tag: godot-${{ github.event.inputs.godot_version }}
           commit: main
           prerelease: true
